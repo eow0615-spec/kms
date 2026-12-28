@@ -35,8 +35,9 @@ public class AfkHit implements ClientModInitializer {
 
     private void tick(Minecraft client) {
         // Single-player only (not opened to LAN), and never while a menu is open
-        if (client.player == null || client.gameMode == null || client.gui.screen() != null
-                || !client.hasSingleplayerServer()
+                if (client.player == null || client.gameMode == null || client.gui.screen() != null
+                || !((client.hasSingleplayerServer() && !client.getSingleplayerServer().isPublished())
+                    || (client.getCurrentServer() != null && client.getCurrentServer().ip.equalsIgnoreCase("YOUR.SERVER.ADDRESS")))
                 || !(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof Mob mob) || !mob.isAlive()
                 || client.player.getAttackStrengthScale(0) < 1.0F) { // no early hits
