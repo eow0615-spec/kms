@@ -1,3 +1,4 @@
+
 package afkhit;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,6 +20,7 @@ public class AfkHit implements ClientModInitializer {
 
     private boolean on;
     private int wait = -1;
+    private int targetId = -1;
 
     @Override
     public void onInitializeClient() {
@@ -35,7 +37,7 @@ public class AfkHit implements ClientModInitializer {
 
             while (key.consumeClick()) {
                 on = !on;
-                wait = -1;
+                reset();
 
                 if (client.player != null) {
                     client.player.sendOverlayMessage(
@@ -53,28 +55,37 @@ public class AfkHit implements ClientModInitializer {
     private void tick(Minecraft client) {
 
         if (client.player == null || client.gameMode == null) {
-            wait = -1;
+            reset();
             return;
         }
 
         if (!(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof LivingEntity target)
                 || !target.isAlive()
-                || target == client.player
-                || client.player.getAttackStrengthScale(0) < 1.0F) {
-
-            wait = -1;
+                || !target.isAttackable()
+                || target == client.player) {
+            reset();
             return;
         }
 
-        if (wait < 0) {
+        // Reset delay when target changes
+        if (target.getId() != targetId) {
+            targetId = target.getId();
             wait = randomDelay();
         }
 
-        if (wait-- > 0) {
+        // Respect Minecraft's normal attack cooldown
+        if (client.player.getAttackStrengthScale(0) < 1.0F) {
             return;
         }
 
+        // Short randomized delay
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+
+        // Perform normal attack
         client.gameMode.attack(client.player, target);
 
         client.player.swing(
@@ -83,17 +94,15 @@ public class AfkHit implements ClientModInitializer {
             false
         );
 
+        wait = randomDelay();
+    }
+
+    private void reset() {
         wait = -1;
+        targetId = -1;
     }
 
     private int randomDelay() {
-
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-
-        if (r.nextInt(20) == 0) {
-            return r.nextInt(10, 21);
-        }
-
-        return r.nextInt(2, 8);
+        return ThreadLocalRandom.current().nextInt(0, 3);
     }
 }
