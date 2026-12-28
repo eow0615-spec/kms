@@ -47,7 +47,8 @@ public class AfkHit implements ClientModInitializer {
         if (wait-- > 0) return;
 
         client.gameMode.attack(client.player, mob);
-        client.player.swing(InteractionHand.MAIN_HAND);
+        client.player.swing(InteractionHand.MAIN_HAND, client.player.getMainHandItem().getAttackAnimation(), false);
+        client.player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);
         wait = -1;
     }
 
