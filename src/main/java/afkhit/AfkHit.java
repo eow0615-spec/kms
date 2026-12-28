@@ -1,4 +1,3 @@
-
 package afkhit;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -13,7 +12,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class AfkHit implements ClientModInitializer {
@@ -59,8 +58,9 @@ public class AfkHit implements ClientModInitializer {
         }
 
         if (!(client.hitResult instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof Mob mob)
-                || !mob.isAlive()
+                || !(hit.getEntity() instanceof LivingEntity target)
+                || !target.isAlive()
+                || target == client.player
                 || client.player.getAttackStrengthScale(0) < 1.0F) {
 
             wait = -1;
@@ -75,8 +75,13 @@ public class AfkHit implements ClientModInitializer {
             return;
         }
 
-        client.gameMode.attack(client.player, mob);
-        client.player.swing(InteractionHand.MAIN_HAND);
+        client.gameMode.attack(client.player, target);
+
+        client.player.swing(
+            InteractionHand.MAIN_HAND,
+            client.player.getMainHandItem().getAttackAnimation(),
+            false
+        );
 
         wait = -1;
     }
