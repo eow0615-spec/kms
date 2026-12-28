@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class AfkHit implements ClientModInitializer {
@@ -17,10 +18,10 @@ public class AfkHit implements ClientModInitializer {
     private int wait = -1; // ticks left before the next swing (20 ticks = 1 second)
 
     @Override
-    public void onInitializeClient() {
+    public void onInitializeClient(){ 
         KeyMapping key = KeyMappingHelper.registerKeyMapping(
             new KeyMapping("key.afkhit.toggle", InputConstants.KEY_H, KeyMapping.Category.MISC));
-
+    
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (key.consumeClick()) {
                 on = !on;
@@ -33,10 +34,17 @@ public class AfkHit implements ClientModInitializer {
         });
     }
 
-    private void tick(Minecraft client) {
-        // Single-player only (not opened to LAN), and never while a menu is open
-                client.getCurrentServer() != null
-                    || if(client.getCurrentServer() != null && client.getCurrentServer().ip.equalsIgnoreCase("YOUR.SERVER.ADDRESS")))
+   private void tick(Minecraft client) {
+    // Check that required objects exist
+    if (client.player == null || client.gameMode == null) {
+        return;
+    }
+
+    // Put other safe tick logic here
+
+} // Close tick() only after all its code
+
+                if(client.getCurrentServer() != null
                 || !(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof Mob mob) || !mob.isAlive()
                 || client.player.getAttackStrengthScale(0) < 1.0F) { // no early hits
