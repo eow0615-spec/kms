@@ -40,10 +40,7 @@ public class AfkHit implements ClientModInitializer {
         return;
     }
 
-    // Put other safe tick logic here
-
-} // Close tick() only after all its code
-
+    // Safe tick logic goes here
                 if(client.getCurrentServer() != null
                 || !(client.hitResult instanceof EntityHitResult hit)
                 || !(hit.getEntity() instanceof Mob mob) || !mob.isAlive()
